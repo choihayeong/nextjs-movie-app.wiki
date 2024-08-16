@@ -51,3 +51,54 @@
   }
   ```
 
+<hr />
+
+### Dynamic Metadata
+
+- `/app/(movies)/movies/[id]/page.tsx` 파일내 `generateMetadata()` 비동기 함수 생성 (data fetching하는 함수)
+
+```tsx
+interface IParams {
+  params: {id: string}
+}
+
+export async function generateMetadata({params: {id}}: IParams){
+  return {
+    title: "",
+  }
+}
+
+export default async function MovieDetailPage({params: {id}}: IParams){
+  //...
+}
+```
+
+- 하위 컴포넌트인 `MovieInfo` 컴포넌트 파일(`movie-info.tsx`) 내 `getMovie()`함수를 export로 바꿔줌
+
+```tsx
+export async function getMovie(id: string) {
+  console.log(`Fetching movies: ${Date.now()}`);
+  await new Promise((resolve) => setTimeout(resolve, 5000));
+  const response = await fetch(`${API_URL}/${id}`);
+
+  return response.json();
+}
+```
+
+- `/app/(movies)/movies/[id]/page.tsx` 파일내 `getMoive()`함수를 import 하고 `generateMetadata()` 함수를 다음과 같이 작성해줌
+
+```tsx
+import { Suspense } from "react";
+import MovieInfo, { getMovie } from "../../../../components/movie-info"; // getMovie() 함수 임포트
+import MovieVideos from "../../../../components/movie-videos";
+
+export async function generateMetadata({params: {id}} : IParams) {
+  const movie = await getMovie(id);
+
+  return {
+    title: movie.title,
+  };
+}
+```
+
+
